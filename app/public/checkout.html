@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Checkout | Demo Shop</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header></header>
+<main>
+  <div class="card" style="max-width:480px">
+    <h1>Checkout</h1>
+    <form id="checkout-form" novalidate>
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name">
+      <label for="zip">Zip code</label>
+      <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code">
+      <button type="submit">Place order</button>
+      <div id="error" class="error" role="alert" hidden></div>
+    </form>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  Shop.requireLogin();
+  Shop.renderHeader();
+  const form = document.getElementById('checkout-form');
+  const error = document.getElementById('error');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    error.hidden = true;
+    const name = form.name.value.trim();
+    const zip = form.zip.value.trim();
+    if (!name) return showError('Full name is required');
+    if (!/^\d{5}$/.test(zip)) return showError('Zip code must be 5 digits');
+    const items = Object.entries(Shop.cart()).map(([productId, qty]) => ({ productId: Number(productId), qty }));
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Shop.token()}` },
+      body: JSON.stringify({ items, shipping: { name, zip } }),
+    });
+    const body = await res.json();
+    if (!res.ok) return showError(body.error);
+    Shop.saveCart({});
+    location.href = `/confirmation.html?order=${body.id}&total=${body.total_cents}`;
+  });
+  function showError(msg) { error.textContent = msg; error.hidden = false; }
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Products | Demo Shop</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header></header>
+<main>
+  <h1>Products</h1>
+  <div id="products" class="grid"></div>
+</main>
+<script src="/app.js"></script>
+<script>
+  Shop.requireLogin();
+  Shop.renderHeader();
+  (async () => {
+    const list = document.getElementById('products');
+    for (const p of await Shop.products()) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.testid = 'product-card';
+      card.innerHTML = `<h2>${p.name}</h2><p data-testid="price">${Shop.money(p.price_cents)}</p><button></button>`;
+      const btn = card.querySelector('button');
+      const sync = () => {
+        const inCart = Shop.cart()[p.id];
+        btn.textContent = inCart ? 'Remove' : 'Add to cart';
+        btn.className = inCart ? 'secondary' : '';
+        btn.setAttribute('aria-label', `${inCart ? 'Remove' : 'Add'} ${p.name}`);
+      };
+      btn.addEventListener('click', () => {
+        const cart = Shop.cart();
+        if (cart[p.id]) delete cart[p.id]; else cart[p.id] = 1;
+        Shop.saveCart(cart);
+        sync();
+        Shop.renderHeader();
+      });
+      sync();
+      list.appendChild(card);
+    }
+  })();
+</script>
+</body>
+</html>

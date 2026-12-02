@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Order confirmed | Demo Shop</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header></header>
+<main>
+  <div class="card">
+    <h1>Thank you for your order!</h1>
+    <p>Order number: <strong data-testid="order-id"></strong></p>
+    <p>Total charged: <strong data-testid="order-total"></strong></p>
+    <a href="/products.html">Continue shopping</a>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  Shop.requireLogin();
+  Shop.renderHeader();
+  const params = new URLSearchParams(location.search);
+  document.querySelector('[data-testid=order-id]').textContent = params.get('order');
+  document.querySelector('[data-testid=order-total]').textContent = Shop.money(Number(params.get('total')));
+</script>
+</body>
+</html>

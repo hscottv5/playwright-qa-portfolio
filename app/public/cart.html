@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cart | Demo Shop</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header></header>
+<main>
+  <div class="card">
+    <h1>Your cart</h1>
+    <div id="items"></div>
+    <p id="empty" hidden>Your cart is empty.</p>
+    <div class="total" data-testid="cart-total"></div>
+    <button id="checkout">Checkout</button>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  Shop.requireLogin();
+  Shop.renderHeader();
+  (async () => {
+    const products = await Shop.products();
+    const render = () => {
+      const cart = Shop.cart();
+      const items = document.getElementById('items');
+      items.innerHTML = '';
+      let total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find((x) => x.id === Number(id));
+        total += p.price_cents * qty;
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.dataset.testid = 'cart-item';
+        row.innerHTML = `<span>${p.name}</span><span>${qty} × ${Shop.money(p.price_cents)}</span><button class="secondary" aria-label="Remove ${p.name}">Remove</button>`;
+        row.querySelector('button').addEventListener('click', () => {
+          const c = Shop.cart(); delete c[id]; Shop.saveCart(c); Shop.renderHeader(); render();
+        });
+        items.appendChild(row);
+      }
+      const empty = Object.keys(cart).length === 0;
+      document.getElementById('empty').hidden = !empty;
+      document.getElementById('checkout').disabled = empty;
+      document.querySelector('[data-testid=cart-total]').textContent = `Total: ${Shop.money(total)}`;
+    };
+    render();
+    document.getElementById('checkout').addEventListener('click', () => (location.href = '/checkout.html'));
+  })();
+</script>
+</body>
+</html>

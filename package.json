@@ -1,0 +1,29 @@
+{
+  "name": "playwright-qa-portfolio",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript test automation portfolio: UI, API, SQL data checks and k6 perf tests running in GitHub Actions.",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning app/server.js",
+    "test": "playwright test",
+    "test:ui": "playwright test --project=chromium --project=mobile-chrome",
+    "test:api": "playwright test --project=api",
+    "test:data": "playwright test --project=data",
+    "test:smoke": "playwright test --grep @smoke",
+    "typecheck": "tsc",
+    "report": "playwright show-report",
+    "perf": "k6 run perf/smoke.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  }
+}
